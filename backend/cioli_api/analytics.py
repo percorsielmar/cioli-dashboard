@@ -77,7 +77,8 @@ class AnalyticsService:
         end: date,
         granularity: Granularity,
     ) -> Summary:
-        capacity = plant.section(section_id).capacity_kwp if section_id else plant.capacity_kwp
+        unit = plant.section(section_id) if section_id else plant
+        capacity = unit.capacity_kwp
         today = self.today()
         production = self.source.production(plant, section_id, start, end)
         sun, sun_source = self.source.irradiation(plant, start, end)
@@ -126,7 +127,9 @@ class AnalyticsService:
                 compared_kwh=round(compared(all_days), 1),
                 expected_kwh=round(reference * plant.target_performance_ratio, 1),
                 performance_ratio=round(compared(all_days) / reference, 4) if reference else None,
-                missing_days=sum(1 for d, v in production.items() if v is None and d < today),
+                missing_days=sum(
+                    1 for d, v in production.items() if v is None and unit.since <= d < today
+                ),
                 estimated_incentive_eur=incentive,
                 incentive_status=status,
             ),

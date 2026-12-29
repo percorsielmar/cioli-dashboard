@@ -94,6 +94,12 @@ def test_today_is_reported_but_not_compared(client, auth):
     assert data["series"][0]["partial"] is True
 
 
+def test_days_before_installation_are_not_missing(client, auth):
+    period = {"from": "2023-12-01", "to": "2024-01-10"}
+    data = get(client, auth, "/plants/cioli1917/summary", **period)
+    assert data["kpi"]["missing_days"] == 0
+
+
 def test_section_is_part_of_plant(client, auth):
     period = {"from": "2026-05-01", "to": "2026-05-31"}
     plant = get(client, auth, "/plants/cioli1917/summary", **period)
