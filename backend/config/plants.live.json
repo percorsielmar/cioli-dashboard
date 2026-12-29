@@ -1,0 +1,50 @@
+[
+  {
+    "id": "cioli1917",
+    "name": "Impianto Cioli1917",
+    "capacity_kwp": 300,
+    "latitude": 41.9,
+    "longitude": 12.5,
+    "target_performance_ratio": 0.8,
+    "monthly_irradiation_kwh_m2_day": [
+      1.82,
+      2.77,
+      4.05,
+      5.46,
+      6.64,
+      7.49,
+      7.59,
+      6.6,
+      4.84,
+      3.34,
+      2.05,
+      1.64
+    ],
+    "since": "2024-07-16",
+    "partial_telemetry_days": [
+      "2026-12-14",
+      "2026-12-15",
+      "2026-12-16"
+    ],
+    "sections": [
+      {
+        "id": "ES2090009120",
+        "name": "Inverter 1",
+        "capacity_kwp": 100,
+        "since": "2026-12-14"
+      },
+      {
+        "id": "ES2090009406",
+        "name": "Inverter 2",
+        "capacity_kwp": 100,
+        "since": "2026-12-17"
+      },
+      {
+        "id": "BN2331107844",
+        "name": "Inverter 3",
+        "capacity_kwp": 100,
+        "since": "2026-12-17"
+      }
+    ]
+  }
+]

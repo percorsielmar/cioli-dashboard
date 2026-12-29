@@ -1,0 +1,736 @@
+openapi: 3.1.0
+info:
+  title: Cioli1917 Solar API
+  version: 1.0.0
+paths:
+  /api/v1/cioli1917/health:
+    get:
+      summary: Health
+      operationId: health
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                additionalProperties:
+                  type: string
+                type: object
+                title: Response Health
+  /api/v1/cioli1917/auth/login:
+    post:
+      summary: Login
+      operationId: login
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/LoginRequest'
+        required: true
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TokenResponse'
+        '401':
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+  /api/v1/cioli1917/auth/refresh:
+    post:
+      summary: Refresh
+      operationId: refresh
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RefreshRequest'
+        required: true
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TokenResponse'
+        '401':
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+  /api/v1/cioli1917/plants:
+    get:
+      summary: List Plants
+      operationId: listPlants
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                items:
+                  $ref: '#/components/schemas/Plant'
+                type: array
+                title: Response Listplants
+        '401':
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+      security:
+      - HTTPBearer: []
+  /api/v1/cioli1917/plants/{plant_id}/summary:
+    get:
+      summary: Summary
+      operationId: getSummary
+      security:
+      - HTTPBearer: []
+      parameters:
+      - name: plant_id
+        in: path
+        required: true
+        schema:
+          type: string
+          title: Plant Id
+      - name: from
+        in: query
+        required: true
+        schema:
+          type: string
+          format: date
+          title: From
+      - name: to
+        in: query
+        required: true
+        schema:
+          type: string
+          format: date
+          title: To
+      - name: granularity
+        in: query
+        required: false
+        schema:
+          $ref: '#/components/schemas/Granularity'
+          default: day
+      - name: section
+        in: query
+        required: false
+        schema:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Section
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Summary'
+        '401':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: Unauthorized
+        '404':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: Not Found
+        '502':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: Bad Gateway
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+  /api/v1/cioli1917/plants/{plant_id}/reconciliation:
+    get:
+      summary: Reconciliation
+      operationId: getReconciliation
+      security:
+      - HTTPBearer: []
+      parameters:
+      - name: plant_id
+        in: path
+        required: true
+        schema:
+          type: string
+          title: Plant Id
+      - name: year
+        in: query
+        required: true
+        schema:
+          type: integer
+          maximum: 2100
+          minimum: 2000
+          title: Year
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Reconciliation'
+        '401':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: Unauthorized
+        '404':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: Not Found
+        '502':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: Bad Gateway
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+  /api/v1/cioli1917/plants/{plant_id}/anomalies:
+    get:
+      summary: Anomalies
+      operationId: getAnomalies
+      security:
+      - HTTPBearer: []
+      parameters:
+      - name: plant_id
+        in: path
+        required: true
+        schema:
+          type: string
+          title: Plant Id
+      - name: status
+        in: query
+        required: false
+        schema:
+          $ref: '#/components/schemas/AnomalyFilter'
+          default: all
+      responses:
+        '200':
+          description: Successful Response
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AnomalyList'
+        '401':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: Unauthorized
+        '404':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: Not Found
+        '502':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ErrorResponse'
+          description: Bad Gateway
+        '422':
+          description: Validation Error
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/HTTPValidationError'
+components:
+  schemas:
+    Anomaly:
+      properties:
+        id:
+          type: string
+          title: Id
+        section_id:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Section Id
+        type:
+          $ref: '#/components/schemas/AnomalyType'
+        severity:
+          $ref: '#/components/schemas/Severity'
+        status:
+          $ref: '#/components/schemas/AnomalyStatus'
+        start_date:
+          type: string
+          format: date
+          title: Start Date
+        end_date:
+          type: string
+          format: date
+          title: End Date
+        title:
+          type: string
+          title: Title
+        description:
+          type: string
+          title: Description
+        measured_kwh:
+          anyOf:
+          - type: number
+          - type: 'null'
+          title: Measured Kwh
+        expected_kwh:
+          anyOf:
+          - type: number
+          - type: 'null'
+          title: Expected Kwh
+        lost_kwh:
+          anyOf:
+          - type: number
+          - type: 'null'
+          title: Lost Kwh
+      type: object
+      required:
+      - id
+      - section_id
+      - type
+      - severity
+      - status
+      - start_date
+      - end_date
+      - title
+      - description
+      - measured_kwh
+      - expected_kwh
+      - lost_kwh
+      title: Anomaly
+    AnomalyFilter:
+      type: string
+      enum:
+      - open
+      - resolved
+      - all
+      title: AnomalyFilter
+    AnomalyList:
+      properties:
+        plant_id:
+          type: string
+          title: Plant Id
+        generated_at:
+          type: string
+          format: date-time
+          title: Generated At
+        items:
+          items:
+            $ref: '#/components/schemas/Anomaly'
+          type: array
+          title: Items
+      type: object
+      required:
+      - plant_id
+      - generated_at
+      - items
+      title: AnomalyList
+    AnomalyStatus:
+      type: string
+      enum:
+      - OPEN
+      - RESOLVED
+      title: AnomalyStatus
+    AnomalyType:
+      type: string
+      enum:
+      - OUTAGE
+      - UNDERPERFORMANCE
+      - SECTION_MISMATCH
+      - DATA_GAP
+      title: AnomalyType
+    ErrorResponse:
+      properties:
+        detail:
+          type: string
+          title: Detail
+      type: object
+      required:
+      - detail
+      title: ErrorResponse
+    Granularity:
+      type: string
+      enum:
+      - day
+      - month
+      - year
+      title: Granularity
+    HTTPValidationError:
+      properties:
+        detail:
+          items:
+            $ref: '#/components/schemas/ValidationError'
+          type: array
+          title: Detail
+      type: object
+      title: HTTPValidationError
+    IncentiveStatus:
+      type: string
+      enum:
+      - NO_RECORD
+      - PENDING
+      - MATCHED
+      - ENERGY_MISMATCH
+      - UNDERPAID
+      - OVERPAID
+      title: IncentiveStatus
+    IrradianceSource:
+      type: string
+      enum:
+      - SATELLITE
+      - CLIMATOLOGY
+      - MIXED
+      - MOCK
+      title: IrradianceSource
+    LoginRequest:
+      properties:
+        email:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Email
+        password:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Password
+        api_token:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Api Token
+      type: object
+      title: LoginRequest
+    Plant:
+      properties:
+        id:
+          type: string
+          title: Id
+        name:
+          type: string
+          title: Name
+        capacity_kwp:
+          type: number
+          title: Capacity Kwp
+        sections:
+          items:
+            $ref: '#/components/schemas/Section'
+          type: array
+          title: Sections
+      type: object
+      required:
+      - id
+      - name
+      - capacity_kwp
+      - sections
+      title: Plant
+    Reconciliation:
+      properties:
+        plant_id:
+          type: string
+          title: Plant Id
+        year:
+          type: integer
+          title: Year
+        generated_at:
+          type: string
+          format: date-time
+          title: Generated At
+        months:
+          items:
+            $ref: '#/components/schemas/ReconciliationMonth'
+          type: array
+          title: Months
+      type: object
+      required:
+      - plant_id
+      - year
+      - generated_at
+      - months
+      title: Reconciliation
+    ReconciliationMonth:
+      properties:
+        period:
+          type: string
+          title: Period
+        measured_kwh:
+          anyOf:
+          - type: number
+          - type: 'null'
+          title: Measured Kwh
+        compared_kwh:
+          type: number
+          title: Compared Kwh
+        expected_kwh:
+          type: number
+          title: Expected Kwh
+        gse_kwh:
+          anyOf:
+          - type: number
+          - type: 'null'
+          title: Gse Kwh
+        tariff_eur_kwh:
+          anyOf:
+          - type: number
+          - type: 'null'
+          title: Tariff Eur Kwh
+        due_eur:
+          anyOf:
+          - type: number
+          - type: 'null'
+          title: Due Eur
+        paid_eur:
+          anyOf:
+          - type: number
+          - type: 'null'
+          title: Paid Eur
+        paid_on:
+          anyOf:
+          - type: string
+            format: date
+          - type: 'null'
+          title: Paid On
+        status:
+          $ref: '#/components/schemas/IncentiveStatus'
+      type: object
+      required:
+      - period
+      - measured_kwh
+      - compared_kwh
+      - expected_kwh
+      - gse_kwh
+      - tariff_eur_kwh
+      - due_eur
+      - paid_eur
+      - paid_on
+      - status
+      title: ReconciliationMonth
+    RefreshRequest:
+      properties:
+        refresh_token:
+          type: string
+          title: Refresh Token
+      type: object
+      required:
+      - refresh_token
+      title: RefreshRequest
+    Section:
+      properties:
+        id:
+          type: string
+          title: Id
+        name:
+          type: string
+          title: Name
+        capacity_kwp:
+          type: number
+          title: Capacity Kwp
+      type: object
+      required:
+      - id
+      - name
+      - capacity_kwp
+      title: Section
+    SeriesPoint:
+      properties:
+        period:
+          type: string
+          title: Period
+        production_kwh:
+          anyOf:
+          - type: number
+          - type: 'null'
+          title: Production Kwh
+        compared_kwh:
+          type: number
+          title: Compared Kwh
+        expected_kwh:
+          type: number
+          title: Expected Kwh
+        partial:
+          type: boolean
+          title: Partial
+      type: object
+      required:
+      - period
+      - production_kwh
+      - compared_kwh
+      - expected_kwh
+      - partial
+      title: SeriesPoint
+    Severity:
+      type: string
+      enum:
+      - LOW
+      - MEDIUM
+      - HIGH
+      - CRITICAL
+      title: Severity
+    Summary:
+      properties:
+        plant_id:
+          type: string
+          title: Plant Id
+        section_id:
+          anyOf:
+          - type: string
+          - type: 'null'
+          title: Section Id
+        from_date:
+          type: string
+          format: date
+          title: From Date
+        to_date:
+          type: string
+          format: date
+          title: To Date
+        granularity:
+          $ref: '#/components/schemas/Granularity'
+        irradiance_source:
+          $ref: '#/components/schemas/IrradianceSource'
+        generated_at:
+          type: string
+          format: date-time
+          title: Generated At
+        kpi:
+          $ref: '#/components/schemas/SummaryKpi'
+        series:
+          items:
+            $ref: '#/components/schemas/SeriesPoint'
+          type: array
+          title: Series
+      type: object
+      required:
+      - plant_id
+      - section_id
+      - from_date
+      - to_date
+      - granularity
+      - irradiance_source
+      - generated_at
+      - kpi
+      - series
+      title: Summary
+    SummaryKpi:
+      properties:
+        production_kwh:
+          type: number
+          title: Production Kwh
+        today_kwh:
+          anyOf:
+          - type: number
+          - type: 'null'
+          title: Today Kwh
+        compared_kwh:
+          type: number
+          title: Compared Kwh
+        expected_kwh:
+          type: number
+          title: Expected Kwh
+        performance_ratio:
+          anyOf:
+          - type: number
+          - type: 'null'
+          title: Performance Ratio
+        missing_days:
+          type: integer
+          title: Missing Days
+        estimated_incentive_eur:
+          anyOf:
+          - type: number
+          - type: 'null'
+          title: Estimated Incentive Eur
+        incentive_status:
+          $ref: '#/components/schemas/IncentiveStatus'
+      type: object
+      required:
+      - production_kwh
+      - today_kwh
+      - compared_kwh
+      - expected_kwh
+      - performance_ratio
+      - missing_days
+      - estimated_incentive_eur
+      - incentive_status
+      title: SummaryKpi
+    TokenResponse:
+      properties:
+        access_token:
+          type: string
+          title: Access Token
+        refresh_token:
+          type: string
+          title: Refresh Token
+        token_type:
+          type: string
+          title: Token Type
+          default: bearer
+        expires_in:
+          type: integer
+          title: Expires In
+      type: object
+      required:
+      - access_token
+      - refresh_token
+      - expires_in
+      title: TokenResponse
+    ValidationError:
+      properties:
+        loc:
+          items:
+            anyOf:
+            - type: string
+            - type: integer
+          type: array
+          title: Location
+        msg:
+          type: string
+          title: Message
+        type:
+          type: string
+          title: Error Type
+      type: object
+      required:
+      - loc
+      - msg
+      - type
+      title: ValidationError
+  securitySchemes:
+    HTTPBearer:
+      type: http
+      scheme: bearer

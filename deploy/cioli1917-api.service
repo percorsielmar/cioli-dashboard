@@ -1,0 +1,17 @@
+[Unit]
+Description=Cioli1917 mobile API
+After=network-online.target
+
+[Service]
+User=cioli-api
+WorkingDirectory=/opt/cioli1917-api
+EnvironmentFile=/etc/cioli1917-api.env
+ExecStart=/opt/cioli1917-api/.venv/bin/uvicorn cioli_api.main:create_app --factory --host 127.0.0.1 --port 8110 --proxy-headers
+Restart=on-failure
+NoNewPrivileges=true
+ProtectSystem=strict
+ProtectHome=true
+PrivateTmp=true
+
+[Install]
+WantedBy=multi-user.target
