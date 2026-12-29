@@ -56,7 +56,7 @@ La dashboard esistente (`127.0.0.1:3100` sul VPS) non espone `/api/v1/cioli1917/
 | `ACCESS_TTL_SECONDS`, `REFRESH_TTL_SECONDS` | no | Default 900 e 2592000 |
 | `ANOMALY_LOOKBACK_DAYS` | no | Default 365 |
 
-Prima dell'uso reale, correggi in `plants.live.json` coordinate, `target_performance_ratio` e potenza delle sezioni: i valori attuali (Roma, 0,80, 3 × 100 kWp) sono ipotesi.
+Prima dell'uso reale, correggi in `plants.live.json` `target_performance_ratio` e potenza delle sezioni: i valori attuali (0,80, 3 × 100 kWp) sono ipotesi. Inclinazione e orientamento non sono ancora considerati.
 
 ### Installazione sul VPS
 

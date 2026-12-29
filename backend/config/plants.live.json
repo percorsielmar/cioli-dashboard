@@ -3,8 +3,8 @@
     "id": "cioli1917",
     "name": "Impianto Cioli1917",
     "capacity_kwp": 300,
-    "latitude": 41.9,
-    "longitude": 12.5,
+    "latitude": 41.7106,
+    "longitude": 12.622,
     "target_performance_ratio": 0.8,
     "monthly_irradiation_kwh_m2_day": [
       1.82,
